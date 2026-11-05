@@ -21,7 +21,7 @@ export function createRenderer() {
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.28;
 
     document.body.appendChild(renderer.domElement);
 

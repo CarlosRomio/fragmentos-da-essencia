@@ -12,9 +12,11 @@ import {
 
 import { createVegetation } from './environment/Vegetation.js';
 import { createCrystal } from './environment/Crystal.js';
+import { createMysticAtmosphere } from './environment/MysticAtmosphere.js';
+import { createMysticGarden } from './environment/MysticGarden.js';
 
-import { Player } from './player/Player.js';
-import { ThirdPersonCamera } from './player/ThirdPersonCamera.js';
+import { Player } from './entities/player/Player.js';
+import { ThirdPersonCamera } from './entities/player/ThirdPersonCamera.js';
 
 import { AnimationLoop } from './utils/AnimationLoop.js';
 
@@ -25,8 +27,10 @@ const camera = createCamera();
 
 // Ambiente
 createTerrain(scene);
+const atmosphere = createMysticAtmosphere(scene, getTerrainHeight);
+const garden = createMysticGarden(scene, getTerrainHeight);
 
-createVegetation(
+const vegetation = createVegetation(
     scene,
     getTerrainHeight
 );
@@ -39,7 +43,8 @@ const crystal = createCrystal(
 // Personagem
 const player = new Player(
     scene,
-    getTerrainHeight
+    getTerrainHeight,
+    { colliders: vegetation.colliders }
 );
 
 // Câmera de terceira pessoa
@@ -69,6 +74,8 @@ animation.add((delta, elapsed) => {
 });
 
 animation.add(crystal.update);
+animation.add(atmosphere.update);
+animation.add(garden.update);
 
 animation.start();
 

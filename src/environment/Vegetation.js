@@ -73,6 +73,7 @@ export function createVegetation(scene, getHeight) {
 
     let actualTreeCount = 0;
     let actualFoliageCount = 0;
+    const colliders = [];
 
     // Geração das árvores
     for (let i = 0; i < treeCount; i++) {
@@ -85,6 +86,7 @@ export function createVegetation(scene, getHeight) {
 
         const groundHeight = getHeight(x, z);
         const scale = 0.8 + random() * 0.7;
+        colliders.push({ x, z, radius: 0.48 * scale });
 
         // Tronco
         dummy.position.set(
@@ -146,9 +148,11 @@ export function createVegetation(scene, getHeight) {
     foliage.castShadow = false;
 
     // Geração das pedras
+    let actualRockCount = 0;
     for (let i = 0; i < rockCount; i++) {
         const x = (random() - 0.5) * 75;
         const z = (random() - 0.5) * 75;
+        if (Math.hypot(x, z) < 6) continue;
 
         const color = new THREE.Color().setHSL(
             0.08,
@@ -176,9 +180,12 @@ export function createVegetation(scene, getHeight) {
 
         dummy.updateMatrix();
 
-        rocks.setMatrixAt(i, dummy.matrix);
-        rocks.setColorAt(i, color);
+        rocks.setMatrixAt(actualRockCount, dummy.matrix);
+        colliders.push({ x, z, radius: 0.72 * Math.max(dummy.scale.x, dummy.scale.z) });
+        rocks.setColorAt(actualRockCount, color);
+        actualRockCount++;
     }
+    rocks.count = actualRockCount;
 
     rocks.castShadow = false;
     rocks.receiveShadow = true;
@@ -187,5 +194,5 @@ export function createVegetation(scene, getHeight) {
     scene.add(foliage);
     scene.add(rocks);
 
-    return { trunks, foliage, rocks };
+    return { trunks, foliage, rocks, colliders };
 }
