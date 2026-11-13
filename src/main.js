@@ -3,7 +3,14 @@ import './style.css';
 
 import { createScene } from './core/Scene.js';
 import { createRenderer } from './core/Renderer.js';
+import { createPostProcessing } from './core/PostProcessing.js';
 import { createCamera } from './core/Camera.js';
+import { createAncientTree } from './environment/AncientTree.js';
+import { AssetManager } from './assets/AssetManager.js';
+import { createRockField } from './environment/RockField.js';
+import { createFloraField } from './environment/FloraField.js';
+import { WildlifeManager } from './entities/wildlife/WildlifeManager.js';
+import { CollisionRegistry } from './environment/systems/CollisionRegistry.js';
 
 import {
     createTerrain,
@@ -24,6 +31,8 @@ import { AnimationLoop } from './utils/AnimationLoop.js';
 const scene = createScene();
 const renderer = createRenderer();
 const camera = createCamera();
+const postProcessing = createPostProcessing(renderer, scene, camera);
+const assets = new AssetManager();
 
 // Ambiente
 createTerrain(scene);
@@ -32,7 +41,30 @@ const garden = createMysticGarden(scene, getTerrainHeight);
 
 const vegetation = createVegetation(
     scene,
-    getTerrainHeight
+    getTerrainHeight,
+    { assetManager: assets }
+);
+
+const rockField = createRockField(scene, getTerrainHeight, {
+    treePositions: vegetation.treePositions,
+    existingColliders: vegetation.colliders,
+    count: 58
+});
+
+const flora = createFloraField(scene, getTerrainHeight, {
+    treePositions: vegetation.treePositions,
+    existingColliders: vegetation.colliders
+});
+
+const wildlife = new WildlifeManager(scene, getTerrainHeight, {
+    count: 7
+});
+
+// Árvore ancestral
+const ancientTree = createAncientTree(
+    scene,
+    getTerrainHeight,
+    { assetManager: assets }
 );
 
 const crystal = createCrystal(
@@ -40,11 +72,17 @@ const crystal = createCrystal(
     getTerrainHeight
 );
 
+// Colisões ambientais: árvores, pedras e marco ancestral.
+const collisionRegistry = new CollisionRegistry();
+collisionRegistry.registerMany('vegetation', vegetation.colliders);
+collisionRegistry.registerMany('rocks', rockField.colliders);
+collisionRegistry.registerMany('landmark', [{ x: 12, z: -8, radius: 0.78 }]);
+
 // Personagem
 const player = new Player(
     scene,
     getTerrainHeight,
-    { colliders: vegetation.colliders }
+    { colliders: collisionRegistry.getPlayerColliders(), assetManager: assets }
 );
 
 // Câmera de terceira pessoa
@@ -59,7 +97,8 @@ const animation = new AnimationLoop(
     renderer,
     scene,
     camera,
-    null
+    null,
+    postProcessing
 );
 
 // Atualizações
@@ -76,6 +115,7 @@ animation.add((delta, elapsed) => {
 animation.add(crystal.update);
 animation.add(atmosphere.update);
 animation.add(garden.update);
+animation.add((delta, elapsed) => wildlife.update(delta, elapsed, player.group.position));
 
 animation.start();
 
@@ -86,10 +126,8 @@ window.addEventListener('resize', () => {
 
     camera.updateProjectionMatrix();
 
-    renderer.setSize(
-        window.innerWidth,
-        window.innerHeight
-    );
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    postProcessing.setSize(window.innerWidth, window.innerHeight);
 
     renderer.setPixelRatio(
         Math.min(window.devicePixelRatio, 1.5)

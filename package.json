@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:assets": "node scripts/validation/check-assets.mjs",
+    "check:scattering": "node scripts/validation/check-scattering.mjs"
   },
   "devDependencies": {
     "vite": "^8.3.5"

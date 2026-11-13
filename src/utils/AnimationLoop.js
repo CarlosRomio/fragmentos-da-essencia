@@ -2,11 +2,12 @@
 import * as THREE from 'three';
 
 export class AnimationLoop {
-    constructor(renderer, scene, camera, controls) {
+    constructor(renderer, scene, camera, controls, composer = null) {
         this.renderer = renderer;
         this.scene = scene;
         this.camera = camera;
         this.controls = controls;
+        this.composer = composer;
 
         this.clock = new THREE.Clock();
         this.callbacks = [];
@@ -68,10 +69,11 @@ export class AnimationLoop {
             callback(delta, elapsed);
         }
 
-        this.renderer.render(
-            this.scene,
-            this.camera
-        );
+        if (this.composer) {
+            this.composer.render(delta);
+        } else {
+            this.renderer.render(this.scene, this.camera);
+        }
 
         // Diagnóstico de desempenho: uma amostra por segundo
         if (timestamp - this.lastStatsLog >= 1000) {

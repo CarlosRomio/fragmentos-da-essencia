@@ -35,7 +35,7 @@ export function createMysticAtmosphere(scene, getHeight) {
     const bloomGeometry = new THREE.OctahedronGeometry(0.13, 0);
     const stemMaterial = new THREE.MeshStandardMaterial({ color: 0x477d50, roughness: 1 });
     const bloomMaterial = new THREE.MeshStandardMaterial({
-        color: 0xffffff, emissive: 0x6c3caa, emissiveIntensity: 1.15,
+        color: 0xffffff, emissive: 0x6c3caa, emissiveIntensity: 1.45,
         roughness: 0.45, flatShading: true
     });
     const stems = new THREE.InstancedMesh(stemGeometry, stemMaterial, flowerCount);
@@ -95,8 +95,8 @@ export function createMysticAtmosphere(scene, getHeight) {
     const fireflies = new THREE.Points(
         fireflyGeometry,
         new THREE.PointsMaterial({
-            color: 0xcaffb0, size: 0.12, transparent: true,
-            opacity: 0.85, depthWrite: false, sizeAttenuation: true,
+            color: 0xcaffb0, size: 0.14, transparent: true,
+            opacity: 0.9, depthWrite: false, sizeAttenuation: true,
             blending: THREE.AdditiveBlending
         })
     );

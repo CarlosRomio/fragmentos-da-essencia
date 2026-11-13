@@ -2,33 +2,34 @@ import * as THREE from 'three';
 import { PlayerModel } from './PlayerModel.js';
 import { PlayerController } from './PlayerController.js';
 import { PlayerAnimation } from './PlayerAnimation.js';
+import { ASSET_MANIFEST } from '../../assets/AssetManifest.js';
 
-/** Fachada pública do personagem: mantém a API usada pelo restante do jogo. */
+/**
+ * Fachada pública do protagonista.
+ * Mantém a API group/update/dispose usada pela câmera e pelo loop do jogo.
+ */
 export class Player {
     constructor(scene, getTerrainHeight, options = {}) {
         this.getTerrainHeight = getTerrainHeight;
+
         this.group = new THREE.Group();
+        this.group.name = 'PlayerRoot';
         this.group.position.set(0, getTerrainHeight(0, 0), 0);
 
-        this.model = new PlayerModel(this.group);
-        this.controller = new PlayerController(this.group, getTerrainHeight, {
-            speed: 5,
-            runMultiplier: 1.8,
-            colliders: options.colliders ?? []
+        this.model = new PlayerModel(this.group, {
+            url: options.modelUrl ?? ASSET_MANIFEST.characters.adventurer,
+            scale: options.modelScale ?? 0.82,
+            assetManager: options.assetManager ?? null
         });
-        this.animation = new PlayerAnimation(this.model);
 
-        // Aliases mantêm compatibilidade com código que acessava os pivôs diretamente.
-        this.upperBody = this.model.upperBody;
-        this.headGroup = this.model.head;
-        this.leftArm = this.model.leftArm;
-        this.rightArm = this.model.rightArm;
-        this.leftLeg = this.model.leftLeg;
-        this.rightLeg = this.model.rightLeg;
-        this.leftElbow = this.model.leftElbow;
-        this.rightElbow = this.model.rightElbow;
-        this.capePivot = this.model.capePivot;
-        this.materials = this.model.materials;
+        this.controller = new PlayerController(this.group, getTerrainHeight, {
+            speed: options.speed ?? 5,
+            runMultiplier: options.runMultiplier ?? 1.8,
+            colliders: options.colliders ?? [],
+            collisionRadius: options.collisionRadius ?? 0.38
+        });
+
+        this.animation = new PlayerAnimation(this.model);
         this.speed = this.controller.speed;
         this.runMultiplier = this.controller.runMultiplier;
 

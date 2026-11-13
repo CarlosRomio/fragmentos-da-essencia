@@ -1,16 +1,82 @@
-# Fragmentos da Essência — atualização visual do ambiente
+# Atualização — Produção visual inicial do Vale Esquecido
 
-Esta atualização parte da versão anterior com colisões e atmosfera mística.
+## Resumo
 
-## Novidades
-- Iluminação mais intensa e colorida, com preenchimento quente e frio.
-- Exposição do renderer ajustada para uma imagem mais luminosa.
-- Mais flores e vagalumes na atmosfera.
-- Novo jardim místico: cogumelos coloridos, tufos de grama, pedras rúnicas com marcas emissivas e pequenos orbes flutuantes animados.
-- Elementos decorativos usam `InstancedMesh` para reduzir draw calls.
+Esta entrega implementa a primeira camada executável do Plano de Produção Visual. O escopo foi concentrado em organização, materiais, rochas, sub-bosque e primeira fauna. Não representa a conclusão de todas as fases do plano.
 
-## Aplicação
-Substitua a pasta `src` pela deste pacote, mantendo os arquivos de configuração do projeto (package.json, vite.config etc.).
+## O que entrou
 
-## Observação
-Os elementos adicionados são decorativos e não possuem colisão. As colisões de árvores e pedras da atualização anterior permanecem. Validação sintática feita com `node --check`; a avaliação visual deve ser feita executando o projeto no navegador.
+### Organização e carregamento
+- Criado `src/assets/AssetManifest.js` para centralizar caminhos de runtime.
+- Criado `src/assets/AssetManager.js` com cache de Promises GLTF.
+- `PlayerModel.js`, `AncientTree.js` e `Vegetation.js` reutilizam o mesmo carregador/cache; a cópia do protagonista usa `SkeletonUtils.clone` para preservar o asset-fonte.
+- Criado `CollisionRegistry.js` para consolidar os colliders circulares do ambiente.
+- Removida a cópia redundante `public/assets/environment/fragmentos_adventurer.glb`.
+- Removidos READMEs antigos e contraditórios do jogador.
+
+### Rochas
+- Criado `RockField.js` com cinco silhuetas: boulder, angular, slab, shard e mossy.
+- Geometrias com deformação controlada, vertex colors e material PBR compartilhado.
+- Posicionamento em clusters, seed determinística, exclusões e separação mínima.
+- Colliders circulares retornados para o PlayerController.
+- O bloco antigo de 54 dodecaedros foi removido de `Vegetation.js`.
+
+### Flora
+- Criado `FloraField.js`.
+- Samambaias com frondes individuais instanciadas.
+- Arbustos em massas irregulares.
+- Troncos caídos com variação de escala e rotação.
+- Distribuição por clusters, com exclusões em torno do spawn, árvores e pontos principais.
+
+### Fauna
+- Criado `MothWisp.js` e `WildlifeManager.js`.
+- Sete mariposas-lume com asas animadas, voo orbital e fuga quando o jogador se aproxima.
+- Brilho obtido por materiais emissivos; sem uma luz pontual por criatura.
+
+### Materiais e texturas
+- Terreno agora usa Base Color, Normal e Roughness.
+- Rochas usam Base Color, Normal e Roughness mais vertex colors.
+- O GLB do protagonista recebeu UVs e mapas embutidos para tecido, couro e capa: Base Color, Normal, Metallic-Roughness e AO.
+- A árvore ancestral recebeu UVs e mapas de casca embutidos.
+- PNGs-fonte ficam em `art/textures/source/`.
+
+### Documentação e validação
+- Criado `docs/ART_BIBLE.md`.
+- Criado `docs/ASSET_PIPELINE.md`.
+- Criado `scripts/validation/check-assets.mjs`.
+- Adicionado `npm run check:assets`.
+
+## Arquivos principais
+
+- `src/environment/RockField.js`
+- `src/environment/FloraField.js`
+- `src/entities/wildlife/`
+- `src/environment/scattering/`
+- `src/environment/biomes/ValeEsquecido.js`
+- `src/environment/systems/CollisionRegistry.js`
+- `src/assets/`
+- `src/materials/TextureLibrary.js`
+
+## Como testar
+
+```powershell
+npm run check:assets
+npm run dev
+```
+
+Depois, percorra as regiões de bosque com WASD e teste se as rochas maiores bloqueiam o movimento. Aproxime-se das mariposas para observar a fuga.
+
+## Validações feitas nesta entrega
+
+- `node --check` em todos os módulos JavaScript: sem erros de sintaxe.
+- `npm run check:assets`: validou o GLB do protagonista (21 joints, Idle/Walk/Run, materiais texturizados), a árvore ancestral (103 meshes e imagens embutidas), as texturas runtime e a ausência da cópia antiga.
+- Reabertura dos dois GLBs com parser independente: sem erro de leitura.
+- A compilação `vite build` ainda precisa ser executada no ambiente Windows do projeto. O snapshot recebido contém bindings nativos de Rolldown específicos de Windows, incompatíveis com este ambiente de validação.
+
+## Limitações conhecidas
+
+- A primeira fauna é procedural e usa geometria/estados simples; ainda não é um animal rigged exportado em GLB.
+- As rochas são geometrias low-poly geradas no runtime e instanciadas; ainda não são uma biblioteca de arquivos GLB independentes.
+- Os materiais do personagem possuem mapas procedurais, mas UVs e distribuição de texels ainda precisam de inspeção visual de perto.
+- As texturas e o novo campo de rochas/plantas precisam de avaliação visual no navegador para calibrar repetição, escala e densidade.
+- Não foi feita medição de FPS nesta sessão.

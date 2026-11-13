@@ -1,5 +1,6 @@
 
 import * as THREE from 'three';
+import { createTerrainMaterial } from '../materials/TextureLibrary.js';
 
 export function getTerrainHeight(x, z) {
     return (
@@ -32,11 +33,7 @@ export function createTerrain(scene) {
     geometry.rotateX(-Math.PI / 2);
     geometry.computeVertexNormals();
 
-    const material = new THREE.MeshStandardMaterial({
-        color: 0x58794b,
-        roughness: 1,
-        flatShading: true
-    });
+    const material = createTerrainMaterial();
 
     const terrain = new THREE.Mesh(
         geometry,
