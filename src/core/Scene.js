@@ -2,8 +2,8 @@ import * as THREE from 'three';
 
 export function createScene() {
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x91c8dc);
-    scene.fog = new THREE.FogExp2(0xb3d9d9, 0.0052);
+    scene.background = new THREE.Color(0xa6d7e9);
+    scene.fog = new THREE.FogExp2(0xbcdedc, 0.007);
 
     // Luz hemisférica: céu frio + reflexão difusa quente do solo.
     const hemisphere = new THREE.HemisphereLight(0xc8eaff, 0x79634c, 1.55);

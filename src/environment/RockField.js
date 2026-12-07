@@ -24,10 +24,12 @@ function makeRockGeometry(variant, seed) {
 
     for (let i = 0; i < positions.count; i++) {
         v.fromBufferAttribute(positions, i);
-        const noise = 0.88 + random() * 0.24;
-        v.x *= noise;
-        v.y *= 0.90 + random() * 0.24;
-        v.z *= 0.88 + random() * 0.24;
+        // Vértices duplicados na mesma aresta precisam receber a mesma deformação.
+        const noise = Math.sin(v.x * 7.3 + v.y * 5.7 + v.z * 9.1 + seed);
+        const stretch = Math.cos(v.x * 4.1 - v.y * 8.3 + v.z * 6.7 + seed);
+        v.x *= 1 + noise * 0.12;
+        v.y *= 1.02 + stretch * 0.12;
+        v.z *= 1 - noise * 0.12;
 
         if (variant === 'slab') {
             v.y *= 0.58;

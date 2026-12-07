@@ -73,6 +73,57 @@ canvas:active {
     backdrop-filter: blur(4px);
 }
 
+.fragment-counter {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    padding: 11px 15px;
+    color: #e8ffff;
+    background: rgba(18, 55, 60, 0.55);
+    border: 1px solid rgba(164, 245, 255, 0.42);
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-shadow: 0 1px 5px #163c47;
+    pointer-events: none;
+    backdrop-filter: blur(5px);
+}
+
+@media (max-width: 700px) {
+    .game-title {
+        top: 18px;
+        left: 18px;
+    }
+
+    .game-title h1 {
+        font-size: 17px;
+    }
+
+    .camera-lock-button {
+        top: 18px;
+        right: 18px;
+        padding: 10px 12px;
+        font-size: 10px;
+    }
+
+    .controls-hint {
+        bottom: 18px;
+        left: 18px;
+        transform: none;
+        max-width: calc(100vw - 36px);
+        white-space: normal;
+        line-height: 1.7;
+        font-size: 10px;
+    }
+
+    .fragment-counter {
+        right: 18px;
+        bottom: 74px;
+        font-size: 10px;
+    }
+}
+
 
 .camera-lock-button {
     position: fixed;

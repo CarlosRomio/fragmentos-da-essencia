@@ -36,8 +36,8 @@ export function createFloraField(scene, getHeight, {
     treePositions = [],
     existingColliders = [],
     seed = 93481,
-    fernCount = 46,
-    shrubCount = 28,
+    fernCount = 82,
+    shrubCount = 52,
     fallenLogCount = 14
 } = {}) {
     const random = createSeededRandom(seed);
@@ -48,7 +48,7 @@ export function createFloraField(scene, getHeight, {
 
     const accept = (x, z, extra = 0) => {
         if (isInsideExclusionZone(x, z, undefined, extra)) return false;
-        if (treePositions.some((t) => Math.hypot(x - t.x, z - t.z) < 2.6 + extra)) return false;
+        if (treePositions.some((t) => Math.hypot(x - t.x, z - t.z) < 1.2 + extra)) return false;
         if (existingColliders.some((c) => Math.hypot(x - c.x, z - c.z) < c.radius + 0.75 + extra)) return false;
         if (occupied.some((p) => Math.hypot(x - p.x, z - p.z) < p.radius + 1.0 + extra)) return false;
         return true;
@@ -132,7 +132,7 @@ export function createFloraField(scene, getHeight, {
     });
 
     let shrubIndex = 0;
-    const shrubColors = [0x356e48, 0x4b8955, 0x628f5c, 0x387c78, 0x769b58];
+    const shrubColors = [0x4c9f71, 0x76b775, 0x89bb66, 0x59ada8, 0xb693ce];
     for (const p of shrubPositions) {
         const y = getHeight(p.x, p.z);
         const scale = randomRange(random, 0.55, 1.15);

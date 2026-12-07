@@ -57,7 +57,7 @@ const flora = createFloraField(scene, getTerrainHeight, {
 });
 
 const wildlife = new WildlifeManager(scene, getTerrainHeight, {
-    count: 7
+    count: 10
 });
 
 // Árvore ancestral
@@ -69,8 +69,14 @@ const ancientTree = createAncientTree(
 
 const crystal = createCrystal(
     scene,
-    getTerrainHeight
+    getTerrainHeight,
+    (collected, total) => {
+        const counter = document.querySelector('[data-fragment-counter]');
+        if (counter) counter.textContent = `FRAGMENTOS ${collected} / ${total}`;
+    }
 );
+document.querySelector('[data-fragment-counter]').textContent =
+    `FRAGMENTOS ${crystal.collected} / ${crystal.total}`;
 
 // Colisões ambientais: árvores, pedras e marco ancestral.
 const collisionRegistry = new CollisionRegistry();
@@ -112,7 +118,7 @@ animation.add((delta, elapsed) => {
     followCamera.update(delta);
 });
 
-animation.add(crystal.update);
+animation.add((delta, elapsed) => crystal.update(delta, elapsed, player.group.position));
 animation.add(atmosphere.update);
 animation.add(garden.update);
 animation.add((delta, elapsed) => wildlife.update(delta, elapsed, player.group.position));

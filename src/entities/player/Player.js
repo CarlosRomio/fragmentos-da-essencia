@@ -14,17 +14,19 @@ export class Player {
 
         this.group = new THREE.Group();
         this.group.name = 'PlayerRoot';
-        this.group.position.set(0, getTerrainHeight(0, 0), 0);
+        this.group.position.set(-3, getTerrainHeight(-3, 0), 0);
 
         this.model = new PlayerModel(this.group, {
             url: options.modelUrl ?? ASSET_MANIFEST.characters.adventurer,
-            scale: options.modelScale ?? 0.82,
+            scale: options.modelScale ?? 0.86,
             assetManager: options.assetManager ?? null
         });
 
         this.controller = new PlayerController(this.group, getTerrainHeight, {
             speed: options.speed ?? 5,
             runMultiplier: options.runMultiplier ?? 1.8,
+            jumpVelocity: options.jumpVelocity ?? 7,
+            gravity: options.gravity ?? 18,
             colliders: options.colliders ?? [],
             collisionRadius: options.collisionRadius ?? 0.38
         });

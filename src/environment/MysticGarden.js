@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { createPond, getPondDistance } from './Pond.js';
+import { getTrailWeight } from './Terrain.js';
 
 // Elementos decorativos agrupados em InstancedMesh para manter baixo o custo de draw calls.
 export function createMysticGarden(scene, getHeight) {
@@ -8,8 +10,10 @@ export function createMysticGarden(scene, getHeight) {
     const random = () => { seed = (seed * 48271) % 2147483647; return (seed - 1) / 2147483646; };
     const dummy = new THREE.Object3D();
 
+    const pond = createPond(group, getHeight);
+
     // Cogumelos fantásticos em pequenos agrupamentos.
-    const mushroomCount = 72;
+    const mushroomCount = 130;
     const stems = new THREE.InstancedMesh(
         new THREE.CylinderGeometry(0.10, 0.15, 0.48, 6),
         new THREE.MeshStandardMaterial({ color: 0xf0d9bd, roughness: 0.8, flatShading: true }),
@@ -24,24 +28,33 @@ export function createMysticGarden(scene, getHeight) {
     for (let i = 0; i < mushroomCount; i++) {
         const a = random() * Math.PI * 2, r = 8 + random() * 31;
         const x = Math.cos(a) * r, z = Math.sin(a) * r;
+        if (getPondDistance(x, z, 1) < 1 || getTrailWeight(x, z) > 0.7) { i--; continue; }
         const y = getHeight(x, z), scale = 0.55 + random() * 0.95;
-        dummy.position.set(x, y + 0.24 * scale, z); dummy.scale.setScalar(scale); dummy.rotation.y = random() * 6.28; dummy.updateMatrix(); stems.setMatrixAt(i, dummy.matrix);
+        dummy.position.set(x, y + 0.24 * scale, z); dummy.scale.setScalar(scale); dummy.rotation.set(0, random() * 6.28, 0); dummy.updateMatrix(); stems.setMatrixAt(i, dummy.matrix);
         dummy.position.y = y + 0.51 * scale; dummy.scale.set(1.0 * scale, 0.62 * scale, 1.0 * scale); dummy.updateMatrix(); caps.setMatrixAt(i, dummy.matrix);
         caps.setColorAt(i, new THREE.Color(capColors[Math.floor(random() * capColors.length)]));
     }
     group.add(stems, caps);
 
     // Tufts of stylized grass with alternating jade, mint and golden tones.
-    const grassCount = 520;
-    const grassGeometry = new THREE.ConeGeometry(0.13, 0.72, 3);
+    const grassCount = 1100;
+    const grassGeometry = new THREE.BufferGeometry();
+    const blades = [];
+    for (let blade = 0; blade < 3; blade++) {
+        const angle = blade * Math.PI / 3;
+        const x = Math.cos(angle) * 0.13, z = Math.sin(angle) * 0.13;
+        blades.push(-x, 0, -z, x, 0, z, x * 0.8, 0.4 + blade * 0.09, z * 0.8);
+    }
+    grassGeometry.setAttribute('position', new THREE.Float32BufferAttribute(blades, 3));
+    grassGeometry.computeVertexNormals();
     const grassMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true, side: THREE.DoubleSide });
     const grass = new THREE.InstancedMesh(grassGeometry, grassMaterial, grassCount);
-    const grassColors = [0x4d9b68, 0x72bd78, 0x9bcf82, 0xc3b86b, 0x4dada0];
+    const grassColors = [0x6f9e58, 0x88af62, 0xa7bf73, 0xb6b979, 0x74a777];
     for (let i = 0; i < grassCount; i++) {
         const x = (random() - 0.5) * 76, z = (random() - 0.5) * 76;
-        if (Math.hypot(x, z) < 5.5) { i--; continue; }
+        if (Math.hypot(x, z) < 3 || getPondDistance(x, z, 0.8) < 1 || getTrailWeight(x, z) > 0.6) { i--; continue; }
         const scale = 0.45 + random() * 0.9;
-        dummy.position.set(x, getHeight(x, z) + 0.30 * scale, z);
+        dummy.position.set(x, getHeight(x, z), z);
         dummy.rotation.set((random() - 0.5) * 0.25, random() * 6.28, (random() - 0.5) * 0.25);
         dummy.scale.set(scale, scale, scale); dummy.updateMatrix(); grass.setMatrixAt(i, dummy.matrix);
         grass.setColorAt(i, new THREE.Color(grassColors[Math.floor(random() * grassColors.length)]));
@@ -62,6 +75,7 @@ export function createMysticGarden(scene, getHeight) {
     for (let i = 0; i < runeCount; i++) {
         const a = random() * Math.PI * 2, r = 11 + random() * 29;
         const x = Math.cos(a) * r, z = Math.sin(a) * r, y = getHeight(x, z);
+        if (getPondDistance(x, z, 1.3) < 1) { i--; continue; }
         const scale = 0.7 + random() * 0.7;
         dummy.position.set(x, y + 0.45 * scale, z); dummy.rotation.set(random() * 0.4, random() * 6.28, random() * 0.3); dummy.scale.set(scale, 1.2 * scale, scale); dummy.updateMatrix(); runeStones.setMatrixAt(i, dummy.matrix);
         dummy.position.set(x, y + 0.72 * scale, z); dummy.rotation.set(0, random() * 6.28, Math.PI / 7); dummy.scale.setScalar(scale); dummy.updateMatrix(); runeMarks.setMatrixAt(i, dummy.matrix);
@@ -88,6 +102,7 @@ export function createMysticGarden(scene, getHeight) {
     group.add(orbs);
 
     function update(delta, elapsed) {
+        pond.update(delta, elapsed);
         for (let i = 0; i < orbCount; i++) {
             const b = orbBases[i];
             dummy.position.set(b.x + Math.sin(elapsed * 0.7 + b.phase) * 0.16, b.y + Math.sin(elapsed * 1.4 + b.phase) * 0.32, b.z + Math.cos(elapsed * 0.6 + b.phase) * 0.16);

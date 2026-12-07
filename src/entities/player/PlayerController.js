@@ -17,10 +17,20 @@ export class PlayerController {
         this.direction = new THREE.Vector3();
         this.velocity = new THREE.Vector3();
         this.targetVelocity = new THREE.Vector3();
+        this.jumpVelocity = options.jumpVelocity ?? 7;
+        this.gravity = options.gravity ?? 18;
+        this.verticalVelocity = 0;
+        this.verticalOffset = 0;
+        this.isGrounded = true;
+        this.jumpRequested = false;
         this.enabled = true;
         this.onKeyDown = (event) => {
             const key = event.key.toLowerCase();
             if (PlayerController.MOVEMENT_KEYS.has(key)) this.keys[key] = true;
+            if (key === ' ') {
+                event.preventDefault();
+                if (!event.repeat) this.jumpRequested = true;
+            }
         };
         this.onKeyUp = (event) => { this.keys[event.key.toLowerCase()] = false; };
         this.onBlur = () => { this.keys = Object.create(null); };
@@ -33,6 +43,22 @@ export class PlayerController {
 
     update(delta, cameraYaw) {
         const dt = Math.min(delta, 0.05);
+        const jumpStarted = this.jumpRequested && this.isGrounded && this.enabled;
+        this.jumpRequested = false;
+        if (jumpStarted) {
+            this.verticalVelocity = this.jumpVelocity;
+            this.isGrounded = false;
+        }
+
+        if (!this.isGrounded) {
+            this.verticalVelocity -= this.gravity * dt;
+            this.verticalOffset = Math.max(0, this.verticalOffset + this.verticalVelocity * dt);
+            if (this.verticalOffset === 0) {
+                this.verticalVelocity = 0;
+                this.isGrounded = true;
+            }
+        }
+
         const direction = this.direction.set(0, 0, 0);
         this.forward.set(-Math.sin(cameraYaw), 0, -Math.cos(cameraYaw));
         this.right.set(Math.cos(cameraYaw), 0, -Math.sin(cameraYaw));
@@ -71,7 +97,7 @@ export class PlayerController {
         } else {
             this.velocity.z = 0;
         }
-        this.root.position.y = this.getTerrainHeight(this.root.position.x, this.root.position.z);
+        this.root.position.y = this.getTerrainHeight(this.root.position.x, this.root.position.z) + this.verticalOffset;
 
         const moving = this.velocity.lengthSq() > 0.025;
         if (moving) {
@@ -86,6 +112,8 @@ export class PlayerController {
             speed: this.velocity.length(),
             walkSpeed: this.speed,
             speedRatio: THREE.MathUtils.clamp(this.velocity.length() / (this.speed * this.runMultiplier), 0, 1),
+            isJumping: !this.isGrounded,
+            jumpStarted,
             velocity: this.velocity
         };
     }

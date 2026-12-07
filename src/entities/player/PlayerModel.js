@@ -6,7 +6,7 @@ import { ASSET_MANIFEST } from '../../assets/AssetManifest.js';
 export class PlayerModel {
     constructor(root, {
         url = ASSET_MANIFEST.characters.adventurer,
-        scale = 0.82,
+        scale = 0.86,
         assetManager = null
     } = {}) {
         this.root = root;

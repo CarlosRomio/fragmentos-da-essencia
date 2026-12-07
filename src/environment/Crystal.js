@@ -1,160 +1,83 @@
-
 import * as THREE from 'three';
 
-export function createCrystal(scene, getHeight) {
+export const FRAGMENT_POSITIONS = [
+    [0, 0],
+    [-13, -6], [-19, -16], [-20, 5], [-12, 17], [-2, 24],
+    [12, 18], [18, 8], [25, 4], [24, -11], [17, -25],
+    [32, -30], [-28, -26], [-34, 13], [-31, 30]
+];
+
+export function createCrystal(scene, getHeight, onCollect = () => {}) {
     const group = new THREE.Group();
-
-    group.position.y = getHeight(0, 0);
-
-    // Base de pedra
-    const pedestalGeometry = new THREE.CylinderGeometry(
-        1.3, 1.6, 0.7, 6
-    );
-
-    const stoneMaterial = new THREE.MeshStandardMaterial({
-        color: 0x686b70,
-        roughness: 0.9,
-        flatShading: true
-    });
-
-    const pedestal = new THREE.Mesh(
-        pedestalGeometry,
-        stoneMaterial
-    );
-
-    pedestal.position.y = 0.35;
-    pedestal.castShadow = true;
-    pedestal.receiveShadow = true;
-
-    group.add(pedestal);
-
-    // Anel luminoso
-    const ringGeometry = new THREE.TorusGeometry(
-        1.5, 0.07, 8, 6
-    );
-
-    const ringMaterial = new THREE.MeshStandardMaterial({
-        color: 0x43d9e8,
-        emissive: 0x159bad,
-        emissiveIntensity: 2
-    });
-
-    const ring = new THREE.Mesh(
-        ringGeometry,
-        ringMaterial
-    );
-
-    ring.rotation.x = Math.PI / 2;
-    ring.position.y = 0.75;
-
-    group.add(ring);
-
-    // Núcleo do cristal
-    const crystalPivot = new THREE.Group();
-    crystalPivot.position.y = 2.8;
-
-    const crystalGeometry = new THREE.OctahedronGeometry(
-        1.3, 0
-    );
-
-    const crystalMaterial = new THREE.MeshStandardMaterial({
-        color: 0x74eaff,
-        emissive: 0x168dbb,
-        emissiveIntensity: 2.5,
-        metalness: 0.3,
-        roughness: 0.2,
-        flatShading: true
-    });
-
-    const crystal = new THREE.Mesh(
-        crystalGeometry,
-        crystalMaterial
-    );
-
-    crystal.scale.set(0.8, 1.5, 0.8);
-    crystal.castShadow = true;
-
-    crystalPivot.add(crystal);
-
-    // Pequeno núcleo interno
-    const core = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.55, 0),
-        new THREE.MeshBasicMaterial({
-            color: 0xc7faff
-        })
-    );
-
-    core.scale.set(0.8, 1.4, 0.8);
-
-    crystalPivot.add(core);
-    group.add(crystalPivot);
-
-    // Luz emitida pelo cristal
-    const crystalLight = new THREE.PointLight(
-        0x36dfff,
-        35,
-        16,
-        2
-    );
-
-    crystalLight.position.y = 3;
-    group.add(crystalLight);
-
-    // Partículas flutuantes
-    const particlePositions = [];
-
-    for (let i = 0; i < 45; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const radius = 1.5 + Math.random() * 2.5;
-
-        particlePositions.push(
-            Math.cos(angle) * radius,
-            0.5 + Math.random() * 4,
-            Math.sin(angle) * radius
-        );
-    }
-
-    const particleGeometry = new THREE.BufferGeometry();
-
-    particleGeometry.setAttribute(
-        'position',
-        new THREE.Float32BufferAttribute(
-            particlePositions,
-            3
-        )
-    );
-
-    const particleMaterial = new THREE.PointsMaterial({
-        color: 0x8ceeff,
-        size: 0.09,
-        transparent: true,
-        opacity: 0.8,
-        sizeAttenuation: true
-    });
-
-    const particles = new THREE.Points(
-        particleGeometry,
-        particleMaterial
-    );
-
-    group.add(particles);
-
+    group.name = 'EssenceFragments';
     scene.add(group);
 
-    // Animação do cristal
-    function update(delta, elapsed) {
-        crystalPivot.rotation.y += delta * 0.5;
+    const gemGeometry = new THREE.OctahedronGeometry(0.34, 0);
+    const gemMaterial = new THREE.MeshStandardMaterial({
+        color: 0x9cf7ff,
+        emissive: 0x27bce8,
+        emissiveIntensity: 1.8,
+        metalness: 0.16,
+        roughness: 0.22,
+        flatShading: true
+    });
+    const coreGeometry = new THREE.OctahedronGeometry(0.15, 0);
+    const coreMaterial = new THREE.MeshBasicMaterial({ color: 0xe7ffff });
+    const ringGeometry = new THREE.TorusGeometry(0.42, 0.025, 6, 24);
+    const ringMaterial = new THREE.MeshBasicMaterial({
+        color: 0x70edff,
+        transparent: true,
+        opacity: 0.72
+    });
 
-        crystalPivot.position.y =
-            2.8 + Math.sin(elapsed * 1.5) * 0.2;
+    const fragments = FRAGMENT_POSITIONS.map(([x, z], index) => {
+        const fragment = new THREE.Group();
+        fragment.position.set(x, getHeight(x, z), z);
+        fragment.userData.phase = index * 1.71;
 
-        ring.rotation.z += delta * 0.3;
+        const gem = new THREE.Mesh(gemGeometry, gemMaterial);
+        gem.position.y = 0.62;
+        gem.scale.set(0.72, 1, 0.72);
+        gem.castShadow = true;
+        fragment.add(gem);
 
-        particles.rotation.y += delta * 0.15;
+        const core = new THREE.Mesh(coreGeometry, coreMaterial);
+        core.position.y = 0.62;
+        fragment.add(core);
 
-        crystalLight.intensity =
-            30 + Math.sin(elapsed * 2) * 8;
+        const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.08;
+        fragment.add(ring);
+
+        group.add(fragment);
+        return { group: fragment, gem, ring, phase: fragment.userData.phase };
+    });
+
+    let collected = 0;
+    function update(delta, elapsed, playerPosition) {
+        for (const fragment of fragments) {
+            if (!fragment.group.parent) continue;
+
+            fragment.gem.rotation.y = elapsed * 0.8 + fragment.phase;
+            fragment.gem.position.y = 0.62 + Math.sin(elapsed * 1.8 + fragment.phase) * 0.12;
+            fragment.ring.material.opacity = 0.48 + Math.sin(elapsed * 2.2 + fragment.phase) * 0.2;
+
+            const dx = fragment.group.position.x - playerPosition.x;
+            const dz = fragment.group.position.z - playerPosition.z;
+            const dy = fragment.group.position.y + 0.62 - playerPosition.y;
+            if (dx * dx + dz * dz < 1.15 * 1.15 && Math.abs(dy) < 1.8) {
+                fragment.group.removeFromParent();
+                collected += 1;
+                onCollect(collected, fragments.length);
+            }
+        }
     }
 
-    return { group, update };
+    return {
+        group,
+        update,
+        get collected() { return collected; },
+        total: fragments.length
+    };
 }

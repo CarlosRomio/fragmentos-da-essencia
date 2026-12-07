@@ -26,7 +26,13 @@ export class PlayerAnimation {
             const speed = movement.speed ?? 0;
             const running = movement.running && speed > 0.25;
             const moving = movement.moving && speed > 0.18;
-            this.play(running ? 'run' : moving ? 'walk' : 'idle');
+            this.play(movement.isJumping ? 'idle' : running ? 'run' : moving ? 'walk' : 'idle');
+            this.model.group.rotation.x = THREE.MathUtils.damp(
+                this.model.group.rotation.x,
+                movement.isJumping ? -0.08 : 0,
+                8,
+                dt
+            );
 
             if (this.current) {
                 const reference = running ? 5.8 : 3.2;
@@ -39,5 +45,6 @@ export class PlayerAnimation {
         // A small fallback while the GLB is loading.
         this.fallbackTime += dt;
         this.model.group.position.y = Math.sin(this.fallbackTime * 2) * 0.004;
+        this.model.group.rotation.x = movement.isJumping ? -0.08 : 0;
     }
 }

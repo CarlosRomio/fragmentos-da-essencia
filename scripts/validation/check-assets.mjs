@@ -58,27 +58,51 @@ function readGlb(relativePath) {
         if (end > bufferLength) fail(`BufferView fora do buffer em ${relativePath}`);
     }
 
-    return { document, bytes: data.length };
+    return { document, bytes: data.length, binary: data.subarray(binStart, binStart + bufferLength) };
 }
 
 const character = readGlb('public/assets/characters/fragmentos_adventurer.glb');
 if (character) {
-    const { document, bytes } = character;
+    const { document, bytes, binary } = character;
     const animations = (document.animations ?? []).map((clip) => clip.name);
     const jointCount = document.skins?.[0]?.joints?.length ?? 0;
-    const hasUv = (document.meshes ?? []).some((mesh) =>
-        mesh.primitives?.some((primitive) => Boolean(primitive.attributes?.TEXCOORD_0))
+    const primitives = (document.meshes ?? []).flatMap(mesh => mesh.primitives ?? []);
+    const triangleCount = primitives.reduce((total, primitive) =>
+        total + document.accessors[primitive.indices ?? primitive.attributes.POSITION].count / 3, 0
     );
-    const texturedMaterials = (document.materials ?? []).filter((material) =>
-        material.pbrMetallicRoughness?.baseColorTexture
-    ).length;
 
     if (jointCount < 18) fail('Skin do protagonista não contém a hierarquia esperada.');
     for (const clip of ['Idle', 'Walk', 'Run']) {
         if (!animations.includes(clip)) fail(`Clip ausente no protagonista: ${clip}`);
     }
-    if (!hasUv || texturedMaterials < 5) fail('Texturas/UVs do protagonista incompletos.');
-    console.log(`✓ Protagonista: ${jointCount} joints, clips ${animations.join(', ')}, ${texturedMaterials} materiais texturizados, ${bytes} bytes`);
+    if (!primitives.length || primitives.some(({ attributes }) =>
+        attributes.NORMAL === undefined || attributes.JOINTS_0 === undefined || attributes.WEIGHTS_0 === undefined
+    )) fail('Normais ou atributos de skin do protagonista ausentes.');
+    const readAttribute = (index, ArrayType, components) => {
+        const accessor = document.accessors[index];
+        const view = document.bufferViews[accessor.bufferView];
+        return new ArrayType(binary.buffer,
+            binary.byteOffset + (view.byteOffset ?? 0) + (accessor.byteOffset ?? 0),
+            accessor.count * components);
+    };
+    for (const { attributes } of primitives) {
+        if ([attributes.NORMAL, attributes.JOINTS_0, attributes.WEIGHTS_0].some(index => index === undefined)) continue;
+        const normals = readAttribute(attributes.NORMAL, Float32Array, 3);
+        const joints = readAttribute(attributes.JOINTS_0, Uint16Array, 4);
+        const weights = readAttribute(attributes.WEIGHTS_0, Float32Array, 4);
+        if (normals.some((value, i) => Math.abs(value - normals[Math.floor(i / 9) * 9 + i % 3]) > 0.00001)) {
+            fail('O protagonista deve manter normais planas em cada triângulo.');
+        }
+        if (joints.some(index => index >= jointCount)) fail('Joint fora do esqueleto do protagonista.');
+        for (let i = 0; i < weights.length; i += 4) {
+            if (Math.abs(weights[i] + weights[i + 1] + weights[i + 2] + weights[i + 3] - 1) > 0.00001) {
+                fail('Pesos de skin do protagonista não estão normalizados.');
+                break;
+            }
+        }
+    }
+    if (triangleCount > 1500) fail(`O protagonista ultrapassou o limite low poly: ${triangleCount} triângulos.`);
+    console.log(`✓ Protagonista: ${jointCount} joints, clips ${animations.join(', ')}, ${triangleCount} triângulos, ${bytes} bytes`);
 }
 
 const tree = readGlb('public/assets/environment/ancient_spirit_tree.glb');
