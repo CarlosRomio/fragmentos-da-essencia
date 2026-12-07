@@ -8,7 +8,11 @@
     "build": "vite build",
     "preview": "vite preview",
     "check:assets": "node scripts/validation/check-assets.mjs",
-    "check:scattering": "node scripts/validation/check-scattering.mjs"
+    "check:scattering": "node scripts/validation/check-scattering.mjs",
+    "check:rock-geometry": "node scripts/validation/check-rock-geometry.mjs",
+    "clean:legacy-assets": "node scripts/maintenance/clean-legacy-assets.mjs",
+    "check:collision": "node scripts/validation/check-collision.mjs",
+    "check:environment": "node scripts/validation/check-environment.mjs"
   },
   "devDependencies": {
     "vite": "^8.3.5"

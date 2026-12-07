@@ -9,6 +9,7 @@ import { createAncientTree } from './environment/AncientTree.js';
 import { AssetManager } from './assets/AssetManager.js';
 import { createRockField } from './environment/RockField.js';
 import { createFloraField } from './environment/FloraField.js';
+import { createGroundCover } from './environment/GroundCover.js';
 import { WildlifeManager } from './entities/wildlife/WildlifeManager.js';
 import { CollisionRegistry } from './environment/systems/CollisionRegistry.js';
 
@@ -48,12 +49,19 @@ const vegetation = createVegetation(
 const rockField = createRockField(scene, getTerrainHeight, {
     treePositions: vegetation.treePositions,
     existingColliders: vegetation.colliders,
-    count: 58
+    count: 36
 });
 
 const flora = createFloraField(scene, getTerrainHeight, {
     treePositions: vegetation.treePositions,
-    existingColliders: vegetation.colliders
+    existingColliders: [...vegetation.colliders, ...rockField.colliders]
+});
+
+const groundCover = createGroundCover(scene, getTerrainHeight, {
+    treePositions: vegetation.treePositions,
+    colliders: [...vegetation.colliders, ...rockField.colliders, ...flora.colliders],
+    leafPatchCount: 34,
+    bluebellPatchCount: 30
 });
 
 const wildlife = new WildlifeManager(scene, getTerrainHeight, {
@@ -76,6 +84,7 @@ const crystal = createCrystal(
 const collisionRegistry = new CollisionRegistry();
 collisionRegistry.registerMany('vegetation', vegetation.colliders);
 collisionRegistry.registerMany('rocks', rockField.colliders);
+collisionRegistry.registerMany('fallen-logs', flora.colliders);
 collisionRegistry.registerMany('landmark', [{ x: 12, z: -8, radius: 0.78 }]);
 
 // Personagem

@@ -20,10 +20,10 @@ export function createTerrainMaterial(loader = new THREE.TextureLoader()) {
     const p = ASSET_MANIFEST.environment.materials;
     return new THREE.MeshStandardMaterial({
         color: 0xffffff,
-        map: loadTexture(loader, p.terrainBaseColor, { colorSpace: THREE.SRGBColorSpace, repeat: [7, 7] }),
-        normalMap: loadTexture(loader, p.terrainNormal, { repeat: [7, 7] }),
+        map: loadTexture(loader, p.terrainBaseColor, { colorSpace: THREE.SRGBColorSpace, repeat: [5.5, 5.5] }),
+        normalMap: loadTexture(loader, p.terrainNormal, { repeat: [5.5, 5.5] }),
         normalScale: new THREE.Vector2(0.34, 0.34),
-        roughnessMap: loadTexture(loader, p.terrainRoughness, { repeat: [7, 7] }),
+        roughnessMap: loadTexture(loader, p.terrainRoughness, { repeat: [5.5, 5.5] }),
         roughness: 1,
         metalness: 0
     });
@@ -33,12 +33,12 @@ export function createStoneMaterial(loader = new THREE.TextureLoader()) {
     const p = ASSET_MANIFEST.environment.materials;
     return new THREE.MeshStandardMaterial({
         color: 0xffffff,
-        map: loadTexture(loader, p.stoneBaseColor, { colorSpace: THREE.SRGBColorSpace, repeat: [1.4, 1.4] }),
-        normalMap: loadTexture(loader, p.stoneNormal, { repeat: [1.4, 1.4] }),
-        normalScale: new THREE.Vector2(0.42, 0.42),
-        roughnessMap: loadTexture(loader, p.stoneRoughness, { repeat: [1.4, 1.4] }),
+        map: loadTexture(loader, p.stoneBaseColor, { colorSpace: THREE.SRGBColorSpace, repeat: [1.0, 1.0] }),
+        normalMap: loadTexture(loader, p.stoneNormal, { repeat: [1.0, 1.0] }),
+        normalScale: new THREE.Vector2(0.22, 0.22),
+        roughnessMap: loadTexture(loader, p.stoneRoughness, { repeat: [1.0, 1.0] }),
         roughness: 0.94,
-        vertexColors: true,
+        vertexColors: false,
         flatShading: true
     });
 }
@@ -56,5 +56,22 @@ export function createBarkMaterial({ color = 0xffffff } = {}, loader = new THREE
         roughnessMap: orm,
         roughness: 0.96,
         metalness: 0
+    });
+}
+
+export function createMossMaterial(loader = new THREE.TextureLoader()) {
+    const p = ASSET_MANIFEST.environment.materials;
+    return new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        map: loadTexture(loader, p.mossBaseColor, {
+            colorSpace: THREE.SRGBColorSpace,
+            repeat: [1.0, 1.0]
+        }),
+        normalMap: loadTexture(loader, p.mossNormal, { repeat: [1.0, 1.0] }),
+        normalScale: new THREE.Vector2(0.24, 0.24),
+        roughnessMap: loadTexture(loader, p.mossRoughness, { repeat: [1.0, 1.0] }),
+        roughness: 1,
+        metalness: 0,
+        side: THREE.DoubleSide
     });
 }

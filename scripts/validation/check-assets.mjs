@@ -100,14 +100,39 @@ const textureFiles = [
     'public/assets/materials/stone/stone_mottled_roughness.png',
     'public/assets/materials/bark/bark_basecolor.png',
     'public/assets/materials/bark/bark_normal.png',
-    'public/assets/materials/bark/bark_orm.png'
+    'public/assets/materials/bark/bark_orm.png',
+    'public/assets/materials/moss/moss_basecolor.png',
+    'public/assets/materials/moss/moss_normal.png',
+    'public/assets/materials/moss/moss_roughness.png'
 ];
 for (const file of textureFiles) {
     if (!fs.existsSync(path.join(root, file))) fail(`Textura ausente: ${file}`);
 }
+
+function readPngDimensions(relativePath) {
+    const fullPath = path.join(root, relativePath);
+    const data = fs.readFileSync(fullPath);
+    if (data.length < 24 || data.toString('ascii', 1, 4) !== 'PNG') {
+        fail(`PNG inválido: ${relativePath}`);
+        return null;
+    }
+    return { width: data.readUInt32BE(16), height: data.readUInt32BE(20) };
+}
+
+for (const file of [
+    'public/assets/materials/terrain/vale_grass_basecolor.png',
+    'public/assets/materials/stone/stone_mottled_basecolor.png',
+    'public/assets/materials/moss/moss_basecolor.png'
+]) {
+    const size = readPngDimensions(file);
+    if (size && (size.width !== 1024 || size.height !== 1024)) {
+        fail(`Textura principal deve ter 1024×1024: ${file} (${size.width}×${size.height})`);
+    }
+}
+
 if (!fs.existsSync(path.join(root, 'src/assets/AssetManifest.js'))) fail('AssetManifest ausente.');
 if (fs.existsSync(path.join(root, 'public/assets/environment/fragmentos_adventurer.glb'))) {
-    fail('Cópia redundante do protagonista encontrada em assets/environment.');
+    fail('Cópia redundante do protagonista encontrada em assets/environment. Execute npm run clean:legacy-assets para removê-la.');
 }
 
 if (process.exitCode) {

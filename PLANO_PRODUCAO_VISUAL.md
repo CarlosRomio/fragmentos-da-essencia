@@ -1261,3 +1261,62 @@ A primeira entrega de implementação foi aplicada sobre o snapshot recebido. O 
 5. Medir FPS, draw calls e memória antes de aumentar a densidade.
 
 **Complemento da entrega:** a textura de casca também foi conectada aos troncos/galhos procedurais e aos troncos caídos. O protagonista agora carrega por `AssetManager` e é clonado com `SkeletonUtils.clone`, sem alterar a cena GLTF armazenada no cache.
+
+
+### Correção visual das rochas — 13/11/2026
+
+A primeira captura da implementação mostrou rochas com fendas verdes, superfícies excessivamente escuras e sobreposição. A causa técnica principal foi a deformação aleatória de vértices duplicados em geometria low-poly não indexada: cada face deslocava seus próprios vértices de borda e abria descontinuidades reais na superfície.
+
+A correção:
+- solda os vértices por posição antes da deformação;
+- aplica a deformação uma única vez por vértice compartilhado;
+- converte a geometria em faces planas somente depois da deformação;
+- cria UVs com correção da costura esférica;
+- remove vertex colors azulados multiplicados pela textura escura;
+- clareia e neutraliza a textura de pedra;
+- usa pequenos volumes de musgo separados da superfície mineral;
+- reduz a quantidade inicial de rochas para 36 e eleva a distância mínima para 4,15 unidades.
+
+Foi criado `npm run check:rock-geometry`, que verifica as cinco variantes quanto a normais finitas, UVs, faces não degeneradas e arestas fechadas. A distribuição foi atualizada e validada com seed fixa. A inspeção visual final ainda precisa ser feita no navegador do projeto.
+
+### Complemento de qualidade — Rock & Flora Art Pass V1.2
+
+- A variante vertical `tall` foi removida da biblioteca de rochas e substituída por uma formação `mound` de perfil baixo.
+- A faixa de escala foi reduzida e a variação de inclinação limitada para evitar rochas que competem em altura com o protagonista.
+- A deformação por vértice continua sendo aplicada após soldagem e antes da separação de faces.
+- O material de pedra recebeu uma textura mineral mais clara e neutra; o material normal foi suavizado.
+- Musgo recebeu mapas próprios de Base Color, Normal e Roughness e é projetado sobre faces superiores, alinhado à normal da superfície.
+- Samambaias agora usam frondes compostas com pínulas; arbustos usam folhas lanceoladas e ramos visíveis em vez de massas esféricas.
+- Adicionado comando explícito para remover a cópia legada do protagonista que pode sobreviver à extração de um ZIP sobre uma pasta não limpa.
+
+Esta revisão ainda requer inspeção visual no jogo e ajuste fino da densidade/escala no hardware de referência.
+
+
+### Correção de obstáculos e revisão de texturas — 13/11/2026
+
+- Removidas as antigas pedras rúnicas elevadas de `MysticGarden.js`, que não tinham collider e podiam obstruir/ocultar o protagonista. Foram substituídas por inscrições planas no solo.
+- Introduzido suporte a collider cápsula em XZ para troncos caídos; o `PlayerController` agora testa distância ponto-segmento combinada com o raio do jogador.
+- `CollisionRegistry` preserva os tipos circle/capsule; `main.js` registra os colliders da flora.
+- A distribuição da flora evita as posições de rochas existentes para reduzir interseções físicas/visuais.
+- Mapas Base Color de terreno, pedra e musgo foram refeitos em 1024×1024 com ruído periódico multiescala orgânico e microdetalhes sutis; mapas Normal foram otimizados em 512×512 e mapas Roughness mantidos leves. Os mapas Base Color/Normal/Roughness foram substituídos e a repetição UV foi recalibrada.
+- A validação `check:collision` cobre colisões círculo/cápsula e impede a regressão das antigas pedras dodecaédricas.
+
+A inspeção de renderização no navegador e o ajuste fino de raio dos colliders continuam dependentes de teste no jogo.
+
+### Registro de implementação — Environmental Composition V1.4 (13/11/2026)
+
+**Fase 3 — Flora (avanço):**
+- Adicionado `GroundCover.js` com rosetas de folhas lanceoladas e campânulas em agrupamentos.
+- Distribuição usa seeds estáveis, clusters dos biomas e exclusão de árvores, rochas, troncos e áreas principais.
+- A nova camada é decorativa, sem colisores próprios, para preservar a circulação.
+
+**Fase 4 — Árvores (avanço):**
+- `Vegetation.js` agora gera raízes superficiais expostas para cada árvore procedural.
+- Raízes usam geometria e material compartilhados via `InstancedMesh`, preservando o custo de draw calls.
+- O material reaproveita a textura PBR de casca.
+
+**Composição:**
+- `main.js` integra `createGroundCover` depois dos sistemas de árvores, pedras e flora.
+- Foi adicionado `npm run check:environment` para conferir a integração das raízes, da flora complementar, das regras de colocação e da permanência das cápsulas de colisão dos troncos.
+
+**Pendente:** inspecionar visualmente tamanho e densidade das novas plantas; calibrar raízes em espécies específicas; produzir versões GLB autorais para plantas hero; criar LODs e medir FPS/draw calls no navegador.

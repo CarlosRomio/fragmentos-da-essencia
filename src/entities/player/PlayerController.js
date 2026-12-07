@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { overlapsCollider } from '../../environment/systems/CollisionMath.js';
 
 /** Entrada e deslocamento no mundo; desaceleração gradual e orientação independente do modelo. */
 export class PlayerController {
@@ -93,12 +94,7 @@ export class PlayerController {
     collidesAt(x, z) {
         const radius = this.collisionRadius;
         for (const obstacle of this.colliders) {
-            const dx = x - obstacle.x;
-            const dz = z - obstacle.z;
-            const minDistance = radius + obstacle.radius;
-            if (dx * dx + dz * dz < minDistance * minDistance) {
-                return true;
-            }
+            if (overlapsCollider(x, z, radius, obstacle)) return true;
         }
         return false;
     }

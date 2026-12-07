@@ -48,29 +48,81 @@ export function createMysticGarden(scene, getHeight) {
     }
     group.add(grass);
 
-    // Pedras rúnicas pequenas, com marcas luminosas.
+    // Inscrições rúnicas baixas no solo. As antigas pedras dodecaédricas foram
+    // removidas: eram obstáculos sem collider e podiam encobrir o jogador.
+    // Os sinais agora são apenas grafismos planos, sem volume de colisão.
     const runeCount = 18;
-    const runeStones = new THREE.InstancedMesh(
-        new THREE.DodecahedronGeometry(0.62, 0),
-        new THREE.MeshStandardMaterial({ color: 0x777e91, roughness: 0.9, flatShading: true }), runeCount
-    );
-    const runeMarks = new THREE.InstancedMesh(
-        new THREE.BoxGeometry(0.055, 0.48, 0.055),
-        new THREE.MeshStandardMaterial({ color: 0x9cf5ff, emissive: 0x31c9ff, emissiveIntensity: 2.2, roughness: 0.3 }), runeCount
-    );
+    const runeGeometry = new THREE.RingGeometry(0.22, 0.31, 16);
+    const runeMaterial = new THREE.MeshStandardMaterial({
+        color: 0x8eeaf2,
+        emissive: 0x2aa9c5,
+        emissiveIntensity: 0.72,
+        roughness: 0.48,
+        transparent: true,
+        opacity: 0.66,
+        depthWrite: false,
+        side: THREE.DoubleSide
+    });
+    const runeRings = new THREE.InstancedMesh(runeGeometry, runeMaterial, runeCount);
+    runeRings.name = 'GroundRuneMarks';
+
+    const tickGeometry = new THREE.BoxGeometry(0.18, 0.018, 0.035);
+    const tickMaterial = new THREE.MeshStandardMaterial({
+        color: 0xb8f6f2,
+        emissive: 0x42bdd0,
+        emissiveIntensity: 0.55,
+        roughness: 0.5,
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false
+    });
+    const runeTicks = new THREE.InstancedMesh(tickGeometry, tickMaterial, runeCount * 2);
+    runeTicks.name = 'GroundRuneTicks';
+
     const lights = [];
+    let tickIndex = 0;
     for (let i = 0; i < runeCount; i++) {
-        const a = random() * Math.PI * 2, r = 11 + random() * 29;
-        const x = Math.cos(a) * r, z = Math.sin(a) * r, y = getHeight(x, z);
-        const scale = 0.7 + random() * 0.7;
-        dummy.position.set(x, y + 0.45 * scale, z); dummy.rotation.set(random() * 0.4, random() * 6.28, random() * 0.3); dummy.scale.set(scale, 1.2 * scale, scale); dummy.updateMatrix(); runeStones.setMatrixAt(i, dummy.matrix);
-        dummy.position.set(x, y + 0.72 * scale, z); dummy.rotation.set(0, random() * 6.28, Math.PI / 7); dummy.scale.setScalar(scale); dummy.updateMatrix(); runeMarks.setMatrixAt(i, dummy.matrix);
-        if (i % 4 === 0) {
-            const light = new THREE.PointLight(i % 8 === 0 ? 0x69dcff : 0xd58aff, 9, 9, 2);
-            light.position.set(x, y + 1.1, z); group.add(light); lights.push(light);
+        const a = random() * Math.PI * 2;
+        const r = 11 + random() * 29;
+        const x = Math.cos(a) * r;
+        const z = Math.sin(a) * r;
+        const y = getHeight(x, z) + 0.018;
+        const scale = 0.62 + random() * 0.55;
+        const yaw = random() * Math.PI * 2;
+
+        dummy.position.set(x, y, z);
+        dummy.rotation.set(-Math.PI / 2, 0, yaw);
+        dummy.scale.setScalar(scale);
+        dummy.updateMatrix();
+        runeRings.setMatrixAt(i, dummy.matrix);
+        runeRings.setColorAt(i, new THREE.Color(i % 3 === 0 ? 0x8fe8f2 : 0x9a8de8));
+
+        for (let mark = 0; mark < 2; mark++) {
+            dummy.position.set(
+                x + Math.cos(yaw + mark * Math.PI) * 0.19 * scale,
+                y + 0.004,
+                z + Math.sin(yaw + mark * Math.PI) * 0.19 * scale
+            );
+            dummy.rotation.set(0, yaw + mark * 0.35, 0);
+            dummy.scale.set(scale, 1, scale);
+            dummy.updateMatrix();
+            runeTicks.setMatrixAt(tickIndex, dummy.matrix);
+            runeTicks.setColorAt(tickIndex, new THREE.Color(0xb8f6f2));
+            tickIndex++;
+        }
+
+        // Apenas três fontes reais de luz no conjunto; as demais marcas usam emissive.
+        if (i % 6 === 0) {
+            const light = new THREE.PointLight(i % 12 === 0 ? 0x69dcff : 0xd58aff, 3.2, 5.5, 2);
+            light.position.set(x, y + 0.28, z);
+            group.add(light);
+            lights.push(light);
         }
     }
-    group.add(runeStones, runeMarks);
+    runeRings.instanceMatrix.needsUpdate = true;
+    runeTicks.count = tickIndex;
+    runeTicks.instanceMatrix.needsUpdate = true;
+    group.add(runeRings, runeTicks);
 
     // Pequenas esferas suspensas em torno de algumas áreas mágicas.
     const orbCount = 34;
@@ -95,7 +147,7 @@ export function createMysticGarden(scene, getHeight) {
             dummy.scale.setScalar(0.7 + 0.12 * Math.sin(elapsed * 2 + b.phase)); dummy.updateMatrix(); orbs.setMatrixAt(i, dummy.matrix);
         }
         orbs.instanceMatrix.needsUpdate = true;
-        lights.forEach((light, i) => { light.intensity = 7 + Math.sin(elapsed * 1.6 + i) * 2.5; });
+        lights.forEach((light, i) => { light.intensity = 2.8 + Math.sin(elapsed * 1.3 + i) * 0.6; });
     }
     return { group, update };
 }

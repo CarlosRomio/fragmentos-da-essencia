@@ -17,10 +17,14 @@ public/assets/
     │   ├── stone_mottled_basecolor.png
     │   ├── stone_mottled_normal.png
     │   └── stone_mottled_roughness.png
-    └── bark/
-        ├── bark_basecolor.png
-        ├── bark_normal.png
-        └── bark_orm.png
+    ├── bark/
+    │   ├── bark_basecolor.png
+    │   ├── bark_normal.png
+    │   └── bark_orm.png
+    └── moss/
+        ├── moss_basecolor.png
+        ├── moss_normal.png
+        └── moss_roughness.png
 ```
 
 Os caminhos de runtime são centralizados em `src/assets/AssetManifest.js`.

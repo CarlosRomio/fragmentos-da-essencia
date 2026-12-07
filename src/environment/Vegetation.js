@@ -47,6 +47,13 @@ export function createVegetation(scene, getHeight, { assetManager = null } = {})
     const blossomCanopy = new THREE.InstancedMesh(blossomGeometry, leafMaterial, MAX_TREES * 4);
     const branches = new THREE.InstancedMesh(branchGeometry, branchMaterial, MAX_TREES * 3);
 
+    // Raízes superficiais expostas: reforçam a ligação visual entre tronco e solo.
+    const rootGeometry = new THREE.CylinderGeometry(0.045, 0.14, 1, 6, 1);
+    rootGeometry.setAttribute('uv2', rootGeometry.attributes.uv.clone());
+    const rootMaterial = createBarkMaterial({ color: 0x9b7958 });
+    const exposedRoots = new THREE.InstancedMesh(rootGeometry, rootMaterial, MAX_TREES * 5);
+    exposedRoots.name = 'ExposedTreeRoots';
+
     const broadColors = [0x34734b, 0x47885a, 0x579866, 0x6b9d62, 0x347f72];
     const pineColors = [0x174d3d, 0x1d6047, 0x286d4e, 0x315e48];
     const willowColors = [0x4d9271, 0x6aa77d, 0x77b78a, 0x4d9c91];
@@ -54,7 +61,7 @@ export function createVegetation(scene, getHeight, { assetManager = null } = {})
     const barkColors = [0x65452f, 0x795039, 0x805b3e, 0x59402f];
 
     let trunkIndex = 0, broadIndex = 0, pineIndex = 0;
-    let willowIndex = 0, blossomIndex = 0, branchIndex = 0;
+    let willowIndex = 0, blossomIndex = 0, branchIndex = 0, rootIndex = 0;
     const treePositions = [];
 
     // Distribui árvores em pequenos bosques, deixando uma clareira central.
@@ -98,6 +105,30 @@ export function createVegetation(scene, getHeight, { assetManager = null } = {})
             trunks.setMatrixAt(trunkIndex, dummy.matrix);
             trunks.setColorAt(trunkIndex, new THREE.Color(pick(barkColors)));
             trunkIndex++;
+
+            // 3–5 raízes por árvore, com comprimento e direção individuais.
+            const rootCount = type === 'pine' ? 3 : 4 + Math.floor(random() * 2);
+            for (let root = 0; root < rootCount && rootIndex < MAX_TREES * 5; root++) {
+                const angle = rotation + (root / rootCount) * Math.PI * 2 + range(-0.22, 0.22);
+                const rootLength = scale * range(type === 'pine' ? 0.48 : 0.62, type === 'pine' ? 0.82 : 1.08);
+                const direction = new THREE.Vector3(
+                    Math.cos(angle),
+                    -range(0.08, 0.20),
+                    Math.sin(angle)
+                ).normalize();
+
+                dummy.position.set(
+                    x + direction.x * rootLength * 0.48,
+                    y + 0.11 * scale,
+                    z + direction.z * rootLength * 0.48
+                );
+                dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
+                dummy.scale.set(trunkRadius * 1.65, rootLength, trunkRadius * 1.55);
+                dummy.updateMatrix();
+                exposedRoots.setMatrixAt(rootIndex, dummy.matrix);
+                exposedRoots.setColorAt(rootIndex, new THREE.Color(pick(barkColors)));
+                rootIndex++;
+            }
 
             if (type === 'pine') {
                 // Três níveis de copa sobrepostos, com silhueta de conífera.
@@ -190,9 +221,10 @@ export function createVegetation(scene, getHeight, { assetManager = null } = {})
     willowCanopy.count = willowIndex;
     blossomCanopy.count = blossomIndex;
     branches.count = branchIndex;
+    exposedRoots.count = rootIndex;
 
-    for (const mesh of [trunks, broadCanopy, pineCanopy, willowCanopy, blossomCanopy, branches]) {
-        mesh.castShadow = mesh === trunks || mesh === pineCanopy;
+    for (const mesh of [trunks, broadCanopy, pineCanopy, willowCanopy, blossomCanopy, branches, exposedRoots]) {
+        mesh.castShadow = mesh === trunks || mesh === pineCanopy || mesh === exposedRoots;
         mesh.receiveShadow = true;
         mesh.instanceMatrix.needsUpdate = true;
         if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -238,8 +270,9 @@ export function createVegetation(scene, getHeight, { assetManager = null } = {})
         pines: treePositions.filter(t => t.type === 'pine').length,
         willows: treePositions.filter(t => t.type === 'willow').length,
         enchanted: treePositions.filter(t => t.type === 'blossom').length,
+        exposedRoots: rootIndex,
         landmarkTrees: landmarkTrees.length
     });
 
-    return { group, trunks, broadCanopy, pineCanopy, willowCanopy, blossomCanopy, branches, colliders, treePositions };
+    return { group, trunks, broadCanopy, pineCanopy, willowCanopy, blossomCanopy, branches, exposedRoots, colliders, treePositions };
 }
