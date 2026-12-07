@@ -1,8 +1,6 @@
-# Atualização — Produção visual inicial do Vale Esquecido
-
 ## Resumo
 
-Esta entrega implementa a primeira camada executável do Plano de Produção Visual. O escopo foi concentrado em organização, materiais, rochas, sub-bosque e primeira fauna. Não representa a conclusão de todas as fases do plano.
+Esta entrega implementa a primeira camada executável do Plano de Produção Visual. O escopo foi concentrado em organização, materiais, rochas, sub-bosque e primeira fauna.
 
 ## Refinamento do ambiente
 
